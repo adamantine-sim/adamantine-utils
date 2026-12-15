@@ -51,6 +51,9 @@ def _require_object(data: Any, path: str) -> Dict[str, Any]:
 def _as_bool(value: Any, path: str) -> bool:
     if isinstance(value, bool):
         return value
+    # Boost.PropertyTree also accepts JSON integer 0 and 1 as booleans.
+    if isinstance(value, int) and value in (0, 1):
+        return bool(value)
     # Accept the textual forms produced by property-tree inputs as well as
     # native JSON booleans.  This is useful when a JSON file was generated from
     # an INFO file and all scalar values are strings.
