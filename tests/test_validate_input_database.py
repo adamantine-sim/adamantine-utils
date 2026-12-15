@@ -62,6 +62,20 @@ class ValidateInputDatabaseTest(unittest.TestCase):
     def test_minimal_database_is_valid(self):
         validate_input_database(self.database)
 
+    def test_accepts_json_integer_booleans(self):
+        self.database["physics"] = {"thermal": 1, "mechanical": 0}
+        self.database["geometry"]["import_mesh"] = 0
+        with tempfile.TemporaryDirectory() as tmpdir:
+            input_file = Path(tmpdir) / "input.json"
+            input_file.write_text(json.dumps(self.database), encoding="utf-8")
+            self.assertEqual(main([str(input_file)]), 0)
+
+    def test_rejects_other_json_numbers_as_booleans(self):
+        for value in (-1, 2, 0.0, 1.0):
+            with self.subTest(value=value):
+                self.database["physics"]["mechanical"] = value
+                self.assert_invalid(self.database)
+
     def test_optional_sections_and_conditional_properties(self):
         database = copy.deepcopy(self.database)
         database["boundary"]["type"] = "convective,traction_free"
