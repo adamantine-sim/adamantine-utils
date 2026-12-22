@@ -62,6 +62,20 @@ class ValidateInputDatabaseTest(unittest.TestCase):
     def test_minimal_database_is_valid(self):
         validate_input_database(self.database)
 
+    def test_optional_gravity_accepts_booleans(self):
+        for value in (True, False, 0, 1, "true", "false", "0", "1"):
+            with self.subTest(value=value):
+                self.database["body_forces"] = {"gravity": value}
+                validate_input_database(self.database)
+
+    def test_gravity_must_be_boolean_when_body_forces_is_present(self):
+        for body_forces in ({}, {"gravity": "invalid"}, {"gravity": 2},
+                            {"gravity": 1.5}, {"gravity": None}, [], None):
+            with self.subTest(body_forces=body_forces):
+                self.database["body_forces"] = body_forces
+                with self.assertRaisesRegex(ValidationError, r"body_forces"):
+                    validate_input_database(self.database)
+
     def test_accepts_json_integer_booleans(self):
         self.database["physics"] = {"thermal": 1, "mechanical": 0}
         self.database["geometry"]["import_mesh"] = 0

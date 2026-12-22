@@ -232,6 +232,11 @@ def validate_input_database(database: Dict[str, Any]) -> None:
     if not (use_thermal_physics or use_mechanical_physics):
         raise ValidationError("Both thermal and mechanical physics are disabled")
 
+    # Tree: body_forces
+    if "body_forces" in database:
+        _require_object(database, "body_forces")
+        _as_bool(_get(database, "body_forces.gravity"), "body_forces.gravity")
+
     # Tree: boundary
     uses_convective, uses_radiative = _validate_boundary(
         database, use_thermal_physics, use_mechanical_physics
