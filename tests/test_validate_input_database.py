@@ -76,6 +76,22 @@ class ValidateInputDatabaseTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValidationError, r"body_forces"):
                     validate_input_database(self.database)
 
+    def test_rejects_non_lowercase_text_booleans(self):
+        for value in ("TRUE", "FALSE", "True", "False", "tRuE", "fAlSe"):
+            for section, key in (("physics", "mechanical"), ("body_forces", "gravity")):
+                with self.subTest(value=value, section=section):
+                    database = copy.deepcopy(self.database)
+                    database.setdefault(section, {})[key] = value
+                    with self.assertRaisesRegex(ValidationError, f"{section}.{key}"):
+                        validate_input_database(database)
+
+    def test_accepts_lowercase_text_booleans(self):
+        for value in ("true", "false", " true ", " false "):
+            with self.subTest(value=value):
+                database = copy.deepcopy(self.database)
+                database["body_forces"] = {"gravity": value}
+                validate_input_database(database)
+
     def test_accepts_json_integer_booleans(self):
         self.database["physics"] = {"thermal": 1, "mechanical": 0}
         self.database["geometry"]["import_mesh"] = 0
