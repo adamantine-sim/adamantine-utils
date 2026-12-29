@@ -58,7 +58,8 @@ def _as_bool(value: Any, path: str) -> bool:
     # native JSON booleans.  This is useful when a JSON file was generated from
     # an INFO file and all scalar values are strings.
     if isinstance(value, str):
-        normalized = value.strip().lower()
+        # Boost.PropertyTree uses case-sensitive boolalpha extraction.
+        normalized = value.strip()
         if normalized in {"true", "1"}:
             return True
         if normalized in {"false", "0"}:
